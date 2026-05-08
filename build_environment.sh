@@ -26,6 +26,19 @@ fi
 MODE="${1:-}"
 PROCESSED_ARGS=("$@")
 
+# Purge the container environment and its cache
+if [[ "$MODE" == "purge" ]]; then
+  echo "--- DANGER ZONE: PURGE MODE ---"
+  read -p "Are you absolutely sure? (y/N) " -n 1 -r
+  echo ""
+  [[ ! $REPLY =~ ^[Yy]$ ]] && exit 1
+
+  $DOCKER_BIN rmi "${IMAGE_NAME}" || true
+  rm -rf "${SRC_CACHE_DIR}" "${BUILD_IO_DIR}"
+  echo "--- Purge complete. ---"
+  exit 0
+fi
+
 # Logic to inject default --input-config if missing and file exists
 if [[ "$MODE" == "edit" ]] || [[ "$MODE" == "automated" ]]; then
   HAS_INPUT=false
