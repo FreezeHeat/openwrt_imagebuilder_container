@@ -1,44 +1,30 @@
-# OpenWrt Container for building images from SDK
-A more or less friendly container which allows you to:
+# OpenWrt Container for Building Images
 
-* Create configuration files with `make menconfig`
-* Edit configuration files with `make menuconfig`
-* Automatically build an image with a provided `.config` file
-* Clean up the build environment
-* Purge the container itself (for a re-build)
+A container for managing OpenWrt configurations and builds.
 
-This does requires knowledge of how to use the Image Builder and its menu
+# AI Discolsure
+While the idea and the start of the project's scripts were done by human hands, most fixes and now all implementations were done by AI (Specifically Claude and Gemini), the scripts were reviewed and tested by a human.
 
-## `build_environment.sh`
-Wrapper script for the container
+## Key Features
+* **Diffconfig by Default**: Interactive and Edit modes save only the changes relative to the default OpenWrt config, making files easier to manage and version control.
+* **Automatic Discovery**: In automated mode, if no input is specified, the script looks for `./build/config` automatically.
 
-```
-OpenWrt Build Environment Wrapper
+## Usage: `build_environment.sh`
 
-Usage: $0 <MODE> [OPTIONS...]
+```bash
+Usage: ./build_environment.sh <MODE> [OPTIONS...]
 
 MODES:
-  interactive       Run 'make menuconfig' to create a new config.
-  edit              Load an existing config into 'make menuconfig'.
-  automated         Run a full build from a config file.
-  cleanup           Cleans up build artifacts (--targetclean, --dirclean, --distclean).
-  purge             Completely removes the Docker image and host cache.
+  interactive   Start a fresh config. Saves to 'build/config' as a diffconfig.
+  edit          Load an existing config. Saves to 'build/diffconfig.edited'.
+  automated     Build images. Defaults to using 'build/config' if present.
+  cleanup       Standard 'make clean' routines.
+  purge         Removes the Docker image and host cache.
 
 OPTIONS:
-  -h, --help        Show this help message.
-  --make-args '...' Pass custom arguments to make (e.g., --make-args '-j1 V=s').
-```
-
-NOTE: The script has a readonly `NUM_CPUS=4` which you can change according to your system
-
-## `Dockerfile`
-* The Docker container itself, it's based on debian-slim
-* The container uses the host's `~/.cache/openwrt-src` directory to store the build files
-* The `build` directory is used as the target of export for `.config` files and built images
-
-## `entrypoint.sh`
-This script is copied over to the container and is required for `make
-menuconfig` to work
-
-## `build_openwrt.py`
-The main logic, which automates everything inside the container
+  --help                Help for each mode (RECOMMENDED)
+  --tag <tag>           Required. OpenWrt git tag (e.g., v23.05.3).
+  --full-config         Save the entire .config instead of a diffconfig.
+  --input-config <path> Specify a specific config file to load.
+  --output-config <path> Specify a specific path to save your config to.
+  --make-args '...'     Pass custom arguments to make (e.g., '-j1 V=s').
