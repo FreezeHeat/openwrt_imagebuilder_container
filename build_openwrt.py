@@ -134,7 +134,7 @@ def main():
     c_p.add_argument("--targetclean", action="store_true")
     c_p.add_argument("--dirclean", action="store_true")
     c_p.add_argument("--distclean", action="store_true")
-    c_p.set_defaults(func=lambda args: run_cmd(["make", "distclean" if args.distclean else "dircclean" if args.dirclean else "clean"], cwd=OPENWRT_SRC_DIR))
+    c_p.set_defaults(func=lambda args: run_cmd(["make", "distclean" if args.distclean else "dirclean" if args.dirclean else "clean"], cwd=OPENWRT_SRC_DIR))
 
     args = parser.parse_args()
     args.func(args)
